@@ -4,7 +4,7 @@ const WebSocket = require("ws");
 const { Pool } = require("pg");
 const Redis = require("redis");
 const { createObjectCsvWriter } = require("csv-writer");
-const { v4: uuidv4 } = require("uuid");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 require("dotenv").config();
@@ -12,6 +12,7 @@ require("dotenv").config();
 const PORT = process.env.PORT || 8080;
 
 const app = express();
+app.use(express.static(__dirname));
 app.use(express.json());
 
 const server = http.createServer(app);
@@ -45,7 +46,7 @@ app.get("/health", (req, res) => {
 
 app.post("/api/exports", async (req, res) => {
 
-  const exportId = uuidv4();
+  const exportId = crypto.randomUUID();
 
   jobs.set(exportId, {
     exportId,
