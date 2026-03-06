@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CSV Export Dashboard</title>
+</head>
+
+<body>
+
+<h2>CSV Export Dashboard</h2>
+
+<button onclick="startExport()">Start Export</button>
+
+<p id="status">Idle</p>
+
+<p id="progress"></p>
+
+<a id="download" style="display:none">Download CSV</a>
+
+<script>
+
+let socket;
+
+async function startExport() {
+
+  const res = await fetch("/api/exports", { method: "POST" });
+  const data = await res.json();
+
+  const exportId = data.exportId;
+
+  document.getElementById("status").innerText = "Export Started";
+
+  socket = new WebSocket(`ws://${location.host}/ws/exports/${exportId}`);
+
+  socket.onmessage = (event) => {
+
+    const msg = JSON.parse(event.data);
+
+    if(msg.status === "processing") {
+
+      document.getElementById("progress").innerText =
+        msg.progress.percentage + "% completed";
+
+    }
+
+    if(msg.status === "completed") {
+
+      document.getElementById("status").innerText = "Completed";
+
+      const link = document.getElementById("download");
+      link.href = msg.downloadUrl;
+      link.innerText = "Download CSV";
+      link.style.display = "block";
+
+    }
+
+    if(msg.status === "failed") {
+
+      document.getElementById("status").innerText = "Failed";
+
+    }
+
+  };
+
+}
+
+</script>
+
+</body>
+</html>
